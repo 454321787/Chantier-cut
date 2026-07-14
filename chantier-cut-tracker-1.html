@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#15171b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Chantier·Cut">
+<meta name="application-name" content="Chantier·Cut">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%2315171b'/%3E%3Cpath d='M50 18 L82 74 L18 74 Z' fill='%23ffd60a'/%3E%3Ctext x='50' y='68' font-family='Arial Black,Arial' font-size='30' font-weight='900' text-anchor='middle' fill='%2315171b'%3EC%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%2315171b'/%3E%3Cpath d='M50 18 L82 74 L18 74 Z' fill='%23ffd60a'/%3E%3Ctext x='50' y='68' font-family='Arial Black,Arial' font-size='30' font-weight='900' text-anchor='middle' fill='%2315171b'%3EC%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href='data:application/manifest+json,{"name":"Chantier·Cut — N0N0DY","short_name":"Chantier·Cut","display":"standalone","background_color":"%2315171b","theme_color":"%2315171b","start_url":".","icons":[{"src":"data:image/svg+xml,%253Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%253E%253Crect width=%27100%27 height=%27100%27 rx=%2720%27 fill=%27%252315171b%27/%253E%253Cpath d=%27M50 18 L82 74 L18 74 Z%27 fill=%27%2523ffd60a%27/%253E%253C/svg%253E","sizes":"any","type":"image/svg+xml"}]}'>
+<title>CHANTIER — N0N0DY Cut Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --steel:#15171b;        /* site steel dark */
+  --panel:#1e2127;        /* card panel */
+  --panel-2:#262a31;      /* raised panel */
+  --line:#33383f;         /* hairline */
+  --chalk:#eef0f2;        /* main text */
+  --dust:#9aa1ab;         /* muted text */
+  --hivis:#ffd60a;        /* safety yellow — primary accent */
+  --safety:#ff7a1a;       /* safety orange — secondary */
+  --go:#3ecf6e;           /* progress green */
+  --stop:#ef5350;         /* alert red */
+  --radius:14px;
+  --disp:'Oswald','Roboto Condensed','Arial Narrow',sans-serif;
+  --body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--steel);color:var(--chalk);font-family:var(--body);
+  font-size:15px;line-height:1.5;
+  padding-bottom:calc(78px + env(safe-area-inset-bottom));
+  min-height:100vh;
+}
+/* ---------- header : site sign ---------- */
+header{
+  position:sticky;top:0;z-index:50;background:var(--steel);
+  border-bottom:1px solid var(--line);
+}
+.hazard{height:8px;background:repeating-linear-gradient(135deg,var(--hivis) 0 14px,#101216 14px 28px)}
+.head-in{display:flex;align-items:baseline;justify-content:space-between;padding:12px 16px 10px}
+.brand{font-family:var(--disp);font-weight:700;font-size:20px;letter-spacing:.12em;text-transform:uppercase}
+.brand b{color:var(--hivis)}
+.head-date{font-size:12px;color:var(--dust);font-weight:600;letter-spacing:.05em}
+/* ---------- layout ---------- */
+main{max-width:640px;margin:0 auto;padding:14px 14px 20px}
+.tab{display:none;animation:fade .18s ease}
+.tab.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tab{animation:none}}
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px;margin-bottom:14px;
+}
+.card h2{
+  font-family:var(--disp);font-size:13px;font-weight:600;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--dust);margin-bottom:12px;
+  display:flex;align-items:center;gap:8px;
+}
+.card h2::before{content:"";width:10px;height:10px;background:var(--hivis);
+  clip-path:polygon(50% 0,100% 100%,0 100%);display:inline-block}
+/* ---------- dashboard hero ---------- */
+.fuel{
+  text-align:center;padding:22px 16px 18px;
+  background:linear-gradient(180deg,var(--panel-2),var(--panel));
+}
+.fuel .big{
+  font-family:var(--disp);font-weight:700;font-size:64px;line-height:1;
+  color:var(--hivis);letter-spacing:.02em;
+}
+.fuel .unit{font-size:20px;color:var(--dust);font-weight:600}
+.fuel .lbl{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--dust);margin-top:4px;font-weight:600}
+.fuel .note{margin-top:10px;font-size:13px;color:var(--chalk);background:#101216;
+  border:1px solid var(--line);border-radius:8px;padding:8px 12px;display:inline-block;max-width:100%}
+.fuel .note.up{border-color:rgba(62,207,110,.5)}
+.fuel .note.down{border-color:rgba(255,122,26,.55)}
+.stat-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+.stat{background:#101216;border:1px solid var(--line);border-radius:10px;padding:10px 6px;text-align:center}
+.stat .v{font-family:var(--disp);font-size:22px;font-weight:700}
+.stat .k{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dust);font-weight:600}
+.stat .v.go{color:var(--go)} .stat .v.warn{color:var(--safety)} .stat .v.bad{color:var(--stop)}
+/* ---------- tape-measure progress (signature) ---------- */
+.tape{position:relative;height:34px;border-radius:8px;overflow:hidden;background:#101216;border:1px solid var(--line);margin-top:6px}
+.tape .fill{position:absolute;inset:0;width:0%;background:var(--hivis);transition:width .5s ease}
+.tape .ticks{position:absolute;inset:0;
+  background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.55) 0 2px,transparent 2px 10%);
+  background-size:100% 100%;
+  mix-blend-mode:multiply;pointer-events:none}
+.tape .ticks::after{content:"";position:absolute;inset:0;
+  background-image:repeating-linear-gradient(90deg,transparent 0 calc(2% - 1px),rgba(0,0,0,.35) calc(2% - 1px) 2%);
+}
+.tape .tag{position:absolute;top:50%;transform:translateY(-50%);left:10px;
+  font-family:var(--disp);font-weight:700;font-size:15px;color:#101216;mix-blend-mode:normal;z-index:2}
+.tape.dark .tag{color:var(--chalk)}
+.tape-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--dust);
+  font-weight:600;letter-spacing:.06em;margin-top:5px;text-transform:uppercase}
+/* ---------- water ---------- */
+.water-row{display:flex;align-items:center;gap:10px;margin-top:10px}
+.water-row .tape{flex:1;height:26px;margin-top:0}
+.water-row .fill{background:#3aa8ff}
+button.chip{
+  background:var(--panel-2);border:1px solid var(--line);color:var(--chalk);
+  border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px;cursor:pointer;
+  font-family:var(--body);
+}
+button.chip:active{transform:scale(.96)}
+button.chip.acc{background:var(--hivis);color:#101216;border-color:var(--hivis)}
+/* ---------- forms ---------- */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--dust);margin-bottom:5px}
+.field input,.field select{
+  width:100%;background:#101216;border:1px solid var(--line);border-radius:9px;
+  color:var(--chalk);padding:11px 12px;font-size:16px;font-family:var(--body);
+}
+.field input:focus,.field select:focus{outline:2px solid var(--hivis);outline-offset:0;border-color:var(--hivis)}
+.btn{
+  width:100%;background:var(--hivis);color:#101216;border:none;border-radius:11px;
+  padding:14px;font-family:var(--disp);font-weight:700;font-size:16px;
+  letter-spacing:.1em;text-transform:uppercase;cursor:pointer;margin-top:4px;
+}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--panel-2);color:var(--chalk);border:1px solid var(--line)}
+.btn.orange{background:var(--safety);color:#101216}
+.hint{font-size:12px;color:var(--dust);margin-top:8px;line-height:1.45}
+.msg{font-size:13px;font-weight:600;margin-top:8px;min-height:18px}
+.msg.ok{color:var(--go)} .msg.err{color:var(--stop)}
+/* ---------- charts ---------- */
+.chart-wrap{background:#101216;border:1px solid var(--line);border-radius:10px;padding:10px 6px 4px;margin-top:6px}
+svg{display:block;width:100%;height:auto}
+.legend{display:flex;gap:14px;font-size:11px;color:var(--dust);font-weight:600;
+  letter-spacing:.05em;text-transform:uppercase;margin:6px 4px 2px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+/* ---------- goals ---------- */
+.mile{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px dashed var(--line)}
+.mile:last-child{border-bottom:none}
+.mile .box{
+  width:34px;height:34px;flex:none;border-radius:8px;border:2px solid var(--line);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--disp);font-weight:700;font-size:13px;color:var(--dust);
+}
+.mile.done .box{background:var(--go);border-color:var(--go);color:#101216}
+.mile.next .box{border-color:var(--hivis);color:var(--hivis)}
+.mile .t{font-weight:600;font-size:14px}
+.mile .s{font-size:12px;color:var(--dust)}
+.mile.done .t{text-decoration:line-through;color:var(--dust)}
+/* ---------- plan ---------- */
+.meal{display:flex;gap:12px;padding:12px 2px;border-bottom:1px dashed var(--line)}
+.meal:last-child{border-bottom:none}
+.meal .time{
+  font-family:var(--disp);font-weight:700;font-size:16px;color:var(--hivis);
+  width:56px;flex:none;letter-spacing:.03em;
+}
+.meal .t{font-weight:700;font-size:14px}
+.meal .d{font-size:13px;color:var(--dust);margin-top:2px}
+.meal .kc{font-size:11px;color:var(--safety);font-weight:700;letter-spacing:.06em;margin-top:3px}
+.rules li{margin:7px 0 7px 18px;font-size:13.5px}
+.rules b{color:var(--hivis)}
+table.prep{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:4px}
+table.prep td{padding:7px 4px;border-bottom:1px dashed var(--line)}
+table.prep td:last-child{text-align:right;color:var(--dust)}
+/* ---------- bottom nav ---------- */
+nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:60;
+  background:#101216;border-top:1px solid var(--line);
+  display:flex;padding-bottom:env(safe-area-inset-bottom);
+}
+nav button{
+  flex:1;background:none;border:none;color:var(--dust);cursor:pointer;
+  padding:10px 2px 9px;font-family:var(--disp);font-weight:600;font-size:11px;
+  letter-spacing:.1em;text-transform:uppercase;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+}
+nav button .ic{font-size:19px;line-height:1}
+nav button.active{color:var(--hivis)}
+nav button:focus-visible{outline:2px solid var(--hivis);outline-offset:-2px;border-radius:8px}
+/* history table */
+table.hist{width:100%;border-collapse:collapse;font-size:12.5px}
+table.hist th{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dust);
+  text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+table.hist td{padding:7px 4px;border-bottom:1px dashed var(--line)}
+table.hist td.num{font-variant-numeric:tabular-nums}
+.small{font-size:12px;color:var(--dust)}
+.warnbox{background:rgba(255,122,26,.08);border:1px solid rgba(255,122,26,.45);
+  border-radius:10px;padding:10px 12px;font-size:12.5px;margin-top:10px;color:var(--chalk)}
+.calbtns{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px}
+a.calbtn{
+  display:block;text-align:center;background:var(--panel-2);border:1px solid var(--line);
+  color:var(--chalk);text-decoration:none;border-radius:10px;padding:11px;
+  font-weight:700;font-size:13.5px;
+}
+a.calbtn:active{transform:scale(.98)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hazard"></div>
+  <div class="head-in">
+    <div class="brand">CHANTIER<b>·</b>CUT <span style="color:var(--dust);font-size:12px;letter-spacing:.08em">/ N0N0DY</span></div>
+    <div class="head-date" id="headDate"></div>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ DASHBOARD ============ -->
+<section class="tab active" id="tab-dash">
+  <div class="card fuel">
+    <div class="big" id="fuelKcal">—</div>
+    <div class="lbl">Today's fuel target (kcal)</div>
+    <div class="note" id="fuelNote">Log your first day to activate adaptive targets.</div>
+    <div class="stat-row">
+      <div class="stat"><div class="v" id="stEaten">0</div><div class="k">eaten kcal</div></div>
+      <div class="stat"><div class="v" id="stLeft">—</div><div class="k">left kcal</div></div>
+      <div class="stat"><div class="v" id="stProt">0<span style="font-size:13px;color:var(--dust)">/<span id="stProtT">180</span></span></div><div class="k">protein g</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Weight → 100 kg</h2>
+    <div class="tape"><div class="fill" id="wFill"></div><div class="ticks"></div><div class="tag" id="wTag">—</div></div>
+    <div class="tape-meta"><span id="wStartLbl">Start</span><span id="wNowLbl"></span><span>Goal 100 kg</span></div>
+    <div class="hint" id="projLine">Projection appears after 2+ weigh-ins.</div>
+  </div>
+
+  <div class="card">
+    <h2>Water — target 5 L</h2>
+    <div class="water-row">
+      <div class="tape dark"><div class="fill" id="waterFill"></div><div class="ticks"></div><div class="tag" id="waterTag">0 L</div></div>
+      <button class="chip acc" id="waterAdd" type="button">+0.5 L</button>
+      <button class="chip" id="waterUndo" type="button" aria-label="Remove 0.5 litres">−</button>
+    </div>
+    <div class="hint">Hot site days: aim 4–6 L. Electrolyte gel on heavy-sweat days.</div>
+  </div>
+
+  <div class="card">
+    <h2>Log today</h2>
+    <div class="grid2">
+      <div class="field"><label for="inWeight">Weight kg</label><input id="inWeight" type="number" step="0.1" min="70" max="200" inputmode="decimal" placeholder="e.g. 121.4"></div>
+      <div class="field"><label for="inWaist">Waist cm (navel)</label><input id="inWaist" type="number" step="0.5" min="60" max="180" inputmode="decimal" placeholder="tape around navel"></div>
+      <div class="field"><label for="inSteps">Steps (Mi Fitness)</label><input id="inSteps" type="number" step="100" min="0" max="80000" inputmode="numeric" placeholder="e.g. 18500"></div>
+      <div class="field"><label for="inAct">Active kcal (watch)</label><input id="inAct" type="number" step="10" min="0" max="6000" inputmode="numeric" placeholder="optional"></div>
+      <div class="field"><label for="inKcal">Calories eaten</label><input id="inKcal" type="number" step="10" min="0" max="8000" inputmode="numeric" placeholder="e.g. 2350"></div>
+      <div class="field"><label for="inProt">Protein g</label><input id="inProt" type="number" step="5" min="0" max="400" inputmode="numeric" placeholder="e.g. 165"></div>
+    </div>
+    <button class="btn" id="saveLog" type="button">Save &amp; recalculate</button>
+    <div class="msg" id="logMsg" role="status"></div>
+    <div class="hint">Weight: Sunday morning, empty stomach, same scale. Waist: tape at navel level, relaxed. Steps/active kcal: copy from Mi Fitness at night. Recalculation runs the moment you save.</div>
+  </div>
+</section>
+
+<!-- ============ PROGRESS ============ -->
+<section class="tab" id="tab-prog">
+  <div class="card">
+    <h2>Weight trend</h2>
+    <div class="chart-wrap" id="wChart"></div>
+    <div class="legend"><span><span class="dot" style="background:var(--hivis)"></span>Weight</span><span><span class="dot" style="background:var(--go)"></span>Goal 100</span></div>
+  </div>
+  <div class="card">
+    <h2>Waist trend (cm)</h2>
+    <div class="chart-wrap" id="waistChart"></div>
+  </div>
+  <div class="card">
+    <h2>Fuel — last 14 days</h2>
+    <div class="chart-wrap" id="kcalChart"></div>
+    <div class="legend"><span><span class="dot" style="background:var(--safety)"></span>Eaten</span><span><span class="dot" style="background:var(--hivis)"></span>Target line</span></div>
+  </div>
+  <div class="card">
+    <h2>Since day one</h2>
+    <div class="stat-row" style="margin-top:2px">
+      <div class="stat"><div class="v go" id="pLost">0.0</div><div class="k">kg lost</div></div>
+      <div class="stat"><div class="v" id="pRate">—</div><div class="k">kg / week</div></div>
+      <div class="stat"><div class="v" id="pDays">0</div><div class="k">days in</div></div>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><div class="v" id="pWaist">—</div><div class="k">waist Δ cm</div></div>
+      <div class="stat"><div class="v" id="pSteps">—</div><div class="k">avg steps</div></div>
+      <div class="stat"><div class="v" id="pEta">—</div><div class="k">ETA 100 kg</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Log history</h2>
+    <div style="overflow-x:auto">
+      <table class="hist"><thead><tr><th>Date</th><th>Kg</th><th>Waist</th><th>Steps</th><th>Kcal</th><th>Prot</th></tr></thead>
+      <tbody id="histBody"></tbody></table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GOALS ============ -->
+<section class="tab" id="tab-goal">
+  <div class="card">
+    <h2>This week</h2>
+    <div style="font-family:var(--disp);font-size:22px;font-weight:700" id="weekHead">−1.0 kg target</div>
+    <div class="tape" style="margin-top:10px"><div class="fill" id="weekFill"></div><div class="ticks"></div><div class="tag" id="weekTag">0%</div></div>
+    <div class="hint" id="weekHint">Weigh in to track this week's cut. Rate target: 0.8–1.2 kg/week. Faster than 1.5 kg/week for many weeks = you're losing muscle, eat a bit more.</div>
+  </div>
+  <div class="card">
+    <h2>This month</h2>
+    <div class="tape"><div class="fill" id="monthFill"></div><div class="ticks"></div><div class="tag" id="monthTag">0%</div></div>
+    <div class="tape-meta"><span id="monthLbl">Target −4 kg</span><span id="monthStat">—</span></div>
+  </div>
+  <div class="card">
+    <h2>Milestones</h2>
+    <div id="mileList"></div>
+  </div>
+  <div class="card">
+    <h2>The long game</h2>
+    <ul class="rules">
+      <li><b>Dec 2026:</b> 100 kg. Waist visibly down, jawline back, V-taper from the 52 cm shoulders shows.</li>
+      <li><b>Summer 2027:</b> 95 kg. Hold protein high, keep site work as your engine — no gym required.</li>
+      <li><b>Rule of the site:</b> a bad day never becomes a bad week. Log it, move on, back on plan next morning.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ PLAN ============ -->
+<section class="tab" id="tab-plan">
+  <div class="card">
+    <h2>Day plan — shift schedule from 06:00</h2>
+    <div class="meal"><div class="time">06:00</div><div><div class="t">Breakfast</div><div class="d">2 eggs + 1 slice bread + 1 whole orange</div><div class="kc">≈350 kcal · 16 g protein</div></div></div>
+    <div class="meal"><div class="time">09:30</div><div><div class="t">Site meal</div><div class="d">1 cup cooked rice + 200 g grilled chicken or fish + tomato/cucumber + olive oil, lemon, salt</div><div class="kc">≈550 kcal · 45 g protein</div></div></div>
+    <div class="meal"><div class="time">13:00</div><div><div class="t">Lunch</div><div class="d">Chickpea or bean stew + 1 slice bread + roasted eggplant (your gravy style)</div><div class="kc">≈450 kcal · 22 g protein</div></div></div>
+    <div class="meal"><div class="time">16:30</div><div><div class="t">Snack (if needed)</div><div class="d">2 boiled eggs OR small handful almonds OR yogurt</div><div class="kc">≈150–200 kcal · 12 g protein</div></div></div>
+    <div class="meal"><div class="time">19:00</div><div><div class="t">Dinner</div><div class="d">250 g grilled fish or lean meat + potato or sweet potato + cabbage salad, seasoned hard</div><div class="kc">≈600 kcal · 55 g protein</div></div></div>
+    <div class="meal"><div class="time">21:30</div><div><div class="t">Log the day</div><div class="d">Open this app: steps, active kcal, food, water. 60 seconds. Done.</div><div class="kc">Total ≈2,100–2,350 kcal · 150–170 g protein</div></div></div>
+  </div>
+  <div class="card">
+    <h2>Rules of the site</h2>
+    <ul class="rules">
+      <li><b>Juice → whole fruit.</b> One orange yes, orange juice no. Smoothies paused for now.</li>
+      <li><b>Sunflower seeds:</b> small handful max, 2–3× per week — not a daily pack. That swap alone saves ~500 kcal/day.</li>
+      <li><b>Dried fruit = candy.</b> Occasional, counted, not a snack drawer.</li>
+      <li><b>Bread:</b> max 2 slices per meal.</li>
+      <li><b>Season everything:</b> salt, cumin, paprika, garlic, black pepper, lemon, vinegar — zero calories, maximum taste. Assaisonnement is the weapon.</li>
+      <li><b>Pre-shots:</b> for energy early in the shift only (before ~10:00), never afternoon. They don't burn fat.</li>
+      <li><b>Fat burners:</b> skip them. Your deficit does the work; save the money for meat and fish.</li>
+      <li><b>Heat days:</b> 4–6 L water + electrolyte gel. Eat your protein even when the heat kills appetite.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>Sunday prep — 90 minutes</h2>
+    <table class="prep">
+      <tr><td>Rice, cooked in batch</td><td>2 kg</td></tr>
+      <tr><td>Chicken / fish, grilled</td><td>1.5 kg</td></tr>
+      <tr><td>Eggs, hard-boiled</td><td>12</td></tr>
+      <tr><td>Eggplant, roasted</td><td>3–4</td></tr>
+      <tr><td>Chickpeas / beans, cooked</td><td>2 jars / 1 kg</td></tr>
+      <tr><td>Tomatoes, cucumbers, cabbage</td><td>for the week</td></tr>
+    </table>
+    <div class="hint">Box it in containers. Weekday mornings you grab, you go. Zero decisions when you're tired.</div>
+  </div>
+</section>
+
+<!-- ============ SETTINGS ============ -->
+<section class="tab" id="tab-set">
+  <div class="card">
+    <h2>My stats</h2>
+    <div class="grid2">
+      <div class="field"><label for="sH">Height cm</label><input id="sH" type="number" min="140" max="220"></div>
+      <div class="field"><label for="sAge">Age</label><input id="sAge" type="number" min="16" max="90"></div>
+      <div class="field"><label for="sSW">Start weight kg</label><input id="sSW" type="number" step="0.1" min="70" max="220"></div>
+      <div class="field"><label for="sGW">Goal weight kg</label><input id="sGW" type="number" step="0.5" min="70" max="200"></div>
+      <div class="field"><label for="sDate">Start date</label><input id="sDate" type="date"></div>
+      <div class="field"><label for="sDef">Daily deficit kcal</label>
+        <select id="sDef">
+          <option value="600">600 — gentle</option>
+          <option value="800">800 — steady</option>
+          <option value="1000" selected>1000 — standard</option>
+          <option value="1200">1200 — aggressive</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn ghost" id="saveSet" type="button">Save stats</button>
+    <div class="msg" id="setMsg" role="status"></div>
+    <div class="hint">Frame on file: shoulders 52 cm, chest ~38 cm, torso 57 cm — elite width, the cut just reveals it. Target never drops below 1,800 kcal: you do heavy labour, going lower costs muscle and site safety.</div>
+  </div>
+
+  <div class="card">
+    <h2>Reminders</h2>
+    <button class="btn orange" id="notifBtn" type="button">Enable in-app notifications</button>
+    <div class="msg" id="notifMsg" role="status"></div>
+    <div class="warnbox"><b>Honest limits:</b> an HTML app can only fire notifications <b>while it is open</b> (screen on, app in foreground or open tab). It cannot wake your phone when closed — no HTML file can, whatever it claims. For guaranteed reminders that always fire, add the schedule to Google Calendar below: Calendar's own notifications work even when this app is closed.</div>
+    <div class="calbtns" id="calBtns"></div>
+    <button class="btn ghost" id="icsBtn" type="button" style="margin-top:8px">Download full schedule (.ics file)</button>
+    <div class="hint">The .ics file imports the whole recurring schedule into Google Calendar / any calendar app in one go: open Calendar → Settings → Import.</div>
+  </div>
+
+  <div class="card">
+    <h2>Data — backup &amp; restore</h2>
+    <button class="btn ghost" id="expBtn" type="button">Export all data (.json)</button>
+    <div style="height:8px"></div>
+    <button class="btn ghost" id="impBtn" type="button">Import backup</button>
+    <input type="file" id="impFile" accept="application/json" style="display:none">
+    <div class="msg" id="dataMsg" role="status"></div>
+    <div class="hint">Data lives on this device only (browser storage). Export a backup weekly, and before converting to APK or changing phones — then import it in the new app and nothing is lost.</div>
+  </div>
+</section>
+
+</main>
+
+<nav aria-label="Sections">
+  <button class="active" data-tab="dash" type="button"><span class="ic">▲</span>Site</button>
+  <button data-tab="prog" type="button"><span class="ic">📐</span>Progress</button>
+  <button data-tab="goal" type="button"><span class="ic">🎯</span>Goals</button>
+  <button data-tab="plan" type="button"><span class="ic">🍳</span>Plan</button>
+  <button data-tab="set" type="button"><span class="ic">⚙</span>Setup</button>
+</nav>
+
+<script>
+"use strict";
+/* =====================================================================
+   CHANTIER·CUT — personal fat-loss tracker for N0N0DY
+   Adaptive engine: Mifflin-St Jeor BMR + logged site activity − deficit.
+   Zero dependencies. Data in localStorage (in-memory fallback).
+   ===================================================================== */
+
+/* ---------- storage (safe) ---------- */
+const store = {
+  mem:{},
+  ok:(function(){ try{ localStorage.setItem("__t","1"); localStorage.removeItem("__t"); return true; }catch(e){ return false; } })(),
+  get(k){ if(this.ok){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):null; }catch(e){} } return this.mem[k]!==undefined?this.mem[k]:null; },
+  set(k,v){ if(this.ok){ try{ localStorage.setItem(k,JSON.stringify(v)); return; }catch(e){} } this.mem[k]=v; }
+};
+
+/* ---------- defaults : N0N0DY ---------- */
+const K_SET="cc_settings_v1", K_LOG="cc_logs_v1";
+const DEFAULTS={ heightCm:180, age:30, startWeight:122, goalWeight:100, deficit:1000, startDate:todayISO() };
+let S = Object.assign({}, DEFAULTS, store.get(K_SET)||{});
+let LOGS = store.get(K_LOG)||{};   // { "YYYY-MM-DD": {weight,waist,steps,act,kcal,prot,water} }
+
+function todayISO(d){ const t=d||new Date(); const p=n=>String(n).padStart(2,"0"); return t.getFullYear()+"-"+p(t.getMonth()+1)+"-"+p(t.getDate()); }
+function daysBetween(a,b){ return Math.round((new Date(b)-new Date(a))/86400000); }
+function clamp(x,lo,hi){ return Math.min(hi,Math.max(lo,x)); }
+function $(id){ return document.getElementById(id); }
+function fmt1(x){ return (Math.round(x*10)/10).toFixed(1); }
+
+/* ---------- engine ---------- */
+function bmr(w){ return 10*w + 6.25*S.heightCm - 5*S.age + 5; }           // Mifflin-St Jeor, male
+function actOf(l,w){                                                       // one day's activity kcal
+  if(!l) return null;
+  if(l.act>0) return l.act;                                                 // watch active kcal wins
+  if(l.steps>0) return Math.round(l.steps*0.04*(w/70));                     // steps est., weight-scaled
+  return null;
+}
+function sortedDates(){ return Object.keys(LOGS).sort(); }
+function latestWeight(){
+  const ds=sortedDates();
+  for(let i=ds.length-1;i>=0;i--){ if(LOGS[ds[i]].weight>0) return LOGS[ds[i]].weight; }
+  return S.startWeight;
+}
+function firstWeight(){
+  const ds=sortedDates();
+  for(let i=0;i<ds.length;i++){ if(LOGS[ds[i]].weight>0) return LOGS[ds[i]].weight; }
+  return S.startWeight;
+}
+function recentActivity(){                                                  // avg of last 3 logged activity days
+  const w=latestWeight(); const ds=sortedDates(); const vals=[];
+  for(let i=ds.length-1;i>=0 && vals.length<3;i--){
+    const a=actOf(LOGS[ds[i]],w); if(a!==null) vals.push(a);
+  }
+  if(!vals.length) return 900;                                              // assumed heavy-work baseline
+  return Math.round(vals.reduce((s,x)=>s+x,0)/vals.length);
+}
+function dailyTarget(){
+  const w=latestWeight();
+  const t=Math.round((bmr(w)*1.2 + recentActivity() - S.deficit)/10)*10;
+  return clamp(t,1800,3200);
+}
+function proteinTarget(){ return clamp(Math.round(latestWeight()*1.4/5)*5,150,190); }
+
+/* linear regression on weigh-ins → kg/day slope + ETA */
+function trend(){
+  const ds=sortedDates().filter(d=>LOGS[d].weight>0);
+  if(ds.length<2) return null;
+  const x0=ds[0]; const pts=ds.map(d=>[daysBetween(x0,d), LOGS[d].weight]);
+  const n=pts.length;
+  const sx=pts.reduce((s,p)=>s+p[0],0), sy=pts.reduce((s,p)=>s+p[1],0);
+  const sxx=pts.reduce((s,p)=>s+p[0]*p[0],0), sxy=pts.reduce((s,p)=>s+p[0]*p[1],0);
+  const den=n*sxx-sx*sx; if(den===0) return null;
+  const slope=(n*sxy-sx*sy)/den;                                            // kg per day
+  return { slope, last:pts[n-1][1], lastDate:ds[n-1] };
+}
+function etaText(){
+  const t=trend(); if(!t) return null;
+  if(t.slope>=-0.005) return "flat";
+  const days=Math.round((t.last-S.goalWeight)/(-t.slope));
+  if(days<0) return "done";
+  if(days>900) return "flat";
+  const d=new Date(t.lastDate); d.setDate(d.getDate()+days);
+  return d.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
+}
+
+/* ---------- dashboard render ---------- */
+function renderDash(){
+  const today=LOGS[todayISO()]||{};
+  const target=dailyTarget();
+  $("fuelKcal").textContent=target.toLocaleString();
+  $("stProtT").textContent=proteinTarget();
+  const eaten=today.kcal||0, prot=today.prot||0;
+  $("stEaten").textContent=eaten.toLocaleString();
+  $("stProt").firstChild.nodeValue=prot;
+  const left=target-eaten;
+  const stL=$("stLeft"); stL.textContent=left.toLocaleString();
+  stL.className="v "+(left>=0?"go":"bad");
+
+  /* adaptive note */
+  const act=recentActivity(); const note=$("fuelNote");
+  const base=900;
+  const hasLogs=sortedDates().length>0;
+  if(!hasLogs){ note.textContent="Log your first day to activate adaptive targets."; note.className="note"; }
+  else if(act>base+250){ note.textContent="Heavy days on site ("+act.toLocaleString()+" kcal activity avg) → target raised to keep you fuelled."; note.className="note up"; }
+  else if(act<base-250){ note.textContent="Lighter activity lately ("+act.toLocaleString()+" kcal avg) → target tightened to hold the deficit."; note.className="note down"; }
+  else { note.textContent="Steady output ("+act.toLocaleString()+" kcal activity avg). Deficit locked at −"+S.deficit+" kcal."; note.className="note"; }
+
+  /* weight tape */
+  const w=latestWeight(); const span=S.startWeight-S.goalWeight;
+  const done=clamp(S.startWeight-w,0,span);
+  const pct=span>0?Math.round(done/span*100):0;
+  $("wFill").style.width=pct+"%";
+  $("wTag").textContent=fmt1(w)+" kg · "+pct+"%";
+  $("wStartLbl").textContent="Start "+fmt1(S.startWeight);
+  $("wNowLbl").textContent="−"+fmt1(done)+" kg so far";
+  const eta=etaText();
+  $("projLine").textContent =
+    eta==null ? "Projection appears after 2+ weigh-ins."
+    : eta==="flat" ? "Trend flat so far — hold the plan, the scale follows the week, not the day."
+    : eta==="done" ? "Goal weight reached. New target time."
+    : "At your current rate you hit "+S.goalWeight+" kg around "+eta+".";
+
+  /* water */
+  const water=today.water||0;
+  $("waterFill").style.width=clamp(water/5*100,0,100)+"%";
+  $("waterTag").textContent=fmt1(water)+" L";
+
+  /* prefill form with today's log */
+  $("inWeight").value=today.weight||"";
+  $("inWaist").value=today.waist||"";
+  $("inSteps").value=today.steps||"";
+  $("inAct").value=today.act||"";
+  $("inKcal").value=today.kcal||"";
+  $("inProt").value=today.prot||"";
+}
+
+/* ---------- charts (hand-rolled SVG) ---------- */
+function lineChart(el, series, opts){
+  const Wd=560, Ht=200, padL=38, padR=10, padT=14, padB=22;
+  const pts=series.filter(p=>p.v!=null);
+  if(pts.length<2){ el.innerHTML='<div class="small" style="padding:14px 8px">Need 2+ entries to draw the trend.</div>'; return; }
+  let lo=Math.min(...pts.map(p=>p.v)), hi=Math.max(...pts.map(p=>p.v));
+  if(opts&&opts.goal!=null){ lo=Math.min(lo,opts.goal); hi=Math.max(hi,opts.goal); }
+  const padV=Math.max((hi-lo)*0.12,0.6); lo-=padV; hi+=padV;
+  const X=i=>padL+(Wd-padL-padR)*(pts.length===1?0.5:i/(pts.length-1));
+  const Y=v=>padT+(Ht-padT-padB)*(1-(v-lo)/(hi-lo));
+  let s='<svg viewBox="0 0 '+Wd+' '+Ht+'" role="img" aria-label="trend chart">';
+  for(let g=0; g<4; g++){
+    const gv=lo+(hi-lo)*g/3, gy=Y(gv);
+    s+='<line x1="'+padL+'" y1="'+gy+'" x2="'+(Wd-padR)+'" y2="'+gy+'" stroke="#2a2e35" stroke-width="1"/>';
+    s+='<text x="4" y="'+(gy+4)+'" fill="#9aa1ab" font-size="11" font-family="Inter,sans-serif">'+fmt1(gv)+'</text>';
+  }
+  if(opts&&opts.goal!=null){
+    const gy=Y(opts.goal);
+    s+='<line x1="'+padL+'" y1="'+gy+'" x2="'+(Wd-padR)+'" y2="'+gy+'" stroke="#3ecf6e" stroke-width="1.5" stroke-dasharray="6 5"/>';
+  }
+  const path=pts.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p.v).toFixed(1)).join(' ');
+  s+='<path d="'+path+'" fill="none" stroke="#ffd60a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+  pts.forEach((p,i)=>{ s+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(p.v).toFixed(1)+'" r="3.4" fill="#ffd60a"/>'; });
+  s+='<text x="'+padL+'" y="'+(Ht-6)+'" fill="#9aa1ab" font-size="11" font-family="Inter,sans-serif">'+pts[0].d.slice(5)+'</text>';
+  s+='<text x="'+(Wd-padR)+'" y="'+(Ht-6)+'" fill="#9aa1ab" font-size="11" text-anchor="end" font-family="Inter,sans-serif">'+pts[pts.length-1].d.slice(5)+'</text>';
+  s+='</svg>'; el.innerHTML=s;
+}
+function barChart(el){
+  const Wd=560, Ht=190, padL=38, padR=10, padT=14, padB=22;
+  const days=[]; const t=new Date();
+  for(let i=13;i>=0;i--){ const d=new Date(t); d.setDate(d.getDate()-i); days.push(todayISO(d)); }
+  const vals=days.map(d=>(LOGS[d]&&LOGS[d].kcal)||0);
+  const target=dailyTarget();
+  const hi=Math.max(target*1.25, ...vals, 2600);
+  const Y=v=>padT+(Ht-padT-padB)*(1-v/hi);
+  const bw=(Wd-padL-padR)/14;
+  let s='<svg viewBox="0 0 '+Wd+' '+Ht+'" role="img" aria-label="calories last 14 days">';
+  for(let g=0;g<4;g++){ const gv=hi*g/3, gy=Y(gv);
+    s+='<line x1="'+padL+'" y1="'+gy+'" x2="'+(Wd-padR)+'" y2="'+gy+'" stroke="#2a2e35"/>';
+    s+='<text x="4" y="'+(gy+4)+'" fill="#9aa1ab" font-size="11" font-family="Inter,sans-serif">'+Math.round(gv)+'</text>'; }
+  vals.forEach((v,i)=>{ if(v>0){
+    const x=padL+i*bw+2, y=Y(v);
+    const over=v>target+50;
+    s+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+(bw-4).toFixed(1)+'" height="'+(Ht-padB-y).toFixed(1)+'" rx="3" fill="'+(over?'#ef5350':'#ff7a1a')+'"/>';
+  }});
+  const ty=Y(target);
+  s+='<line x1="'+padL+'" y1="'+ty+'" x2="'+(Wd-padR)+'" y2="'+ty+'" stroke="#ffd60a" stroke-width="2" stroke-dasharray="7 5"/>';
+  s+='<text x="'+padL+'" y="'+(Ht-6)+'" fill="#9aa1ab" font-size="11" font-family="Inter,sans-serif">'+days[0].slice(5)+'</text>';
+  s+='<text x="'+(Wd-padR)+'" y="'+(Ht-6)+'" fill="#9aa1ab" font-size="11" text-anchor="end" font-family="Inter,sans-serif">today</text>';
+  s+='</svg>'; el.innerHTML=s;
+}
+
+function renderProgress(){
+  const ds=sortedDates();
+  lineChart($("wChart"), ds.map(d=>({d,v:LOGS[d].weight||null})), {goal:S.goalWeight});
+  lineChart($("waistChart"), ds.map(d=>({d,v:LOGS[d].waist||null})), {});
+  barChart($("kcalChart"));
+  /* summary stats */
+  const w=latestWeight(); const lost=Math.max(0,firstWeight()-w);
+  $("pLost").textContent=fmt1(lost);
+  $("pDays").textContent=Math.max(0,daysBetween(S.startDate,todayISO()));
+  const t=trend();
+  $("pRate").textContent = t? fmt1(-t.slope*7)+"" : "—";
+  const waists=ds.filter(d=>LOGS[d].waist>0).map(d=>LOGS[d].waist);
+  $("pWaist").textContent = waists.length>=2 ? fmt1(waists[waists.length-1]-waists[0]) : "—";
+  const steps=ds.filter(d=>LOGS[d].steps>0).map(d=>LOGS[d].steps);
+  $("pSteps").textContent = steps.length? Math.round(steps.reduce((a,b)=>a+b,0)/steps.length/100)/10+"k" : "—";
+  const eta=etaText();
+  $("pEta").textContent = (eta&&eta!=="flat"&&eta!=="done")? eta.replace(/ \d{4}$/,"") : (eta==="done"?"✔":"—");
+  /* history table, newest first */
+  const rows=ds.slice(-30).reverse().map(d=>{
+    const l=LOGS[d];
+    return "<tr><td>"+d.slice(5)+"</td><td class='num'>"+(l.weight?fmt1(l.weight):"·")+"</td><td class='num'>"+(l.waist?fmt1(l.waist):"·")+"</td><td class='num'>"+(l.steps?l.steps.toLocaleString():"·")+"</td><td class='num'>"+(l.kcal?l.kcal.toLocaleString():"·")+"</td><td class='num'>"+(l.prot||"·")+"</td></tr>";
+  }).join("");
+  $("histBody").innerHTML=rows||"<tr><td colspan='6' class='small'>Nothing logged yet.</td></tr>";
+}
+
+/* ---------- goals ---------- */
+const MILES=[
+  [120,"Engine started","First real drop on the scale"],
+  [115,"Face sharpens","People at work start noticing"],
+  [110,"Clothes fit different","Belt goes in a notch"],
+  [105,"Jawline checkpoint","The chin you asked about — it shows here"],
+  [100,"MAIN GOAL","V-taper unlocked. 52 cm shoulders do the talking"],
+  [95,"Summer 2027 form","Hold it here. This is the look"]
+];
+function renderGoals(){
+  const w=latestWeight();
+  /* week */
+  const ds=sortedDates().filter(d=>LOGS[d].weight>0);
+  let weekTxt="No weigh-in yet this week.", weekPct=0;
+  if(ds.length){
+    const today=todayISO();
+    let ref=null;
+    for(let i=ds.length-1;i>=0;i--){ if(daysBetween(ds[i],today)>=6){ ref=ds[i]; break; } }
+    if(ref){
+      const drop=LOGS[ref].weight-w;
+      weekPct=clamp(Math.round(drop/1.0*100),0,130);
+      weekTxt = drop>=0 ? "−"+fmt1(drop)+" kg vs "+ref.slice(5)+" — "+(drop>=0.8?"on target, hold the line.":"keep going, week's not over.")
+                        : "+"+fmt1(-drop)+" kg vs "+ref.slice(5)+" — likely water/salt. Back on plan today, re-check Sunday.";
+    } else weekTxt="First week in progress — weigh Sunday morning.";
+  }
+  $("weekFill").style.width=clamp(weekPct,0,100)+"%";
+  $("weekTag").textContent=weekPct+"%";
+  $("weekHint").textContent=weekTxt+" Rate target: 0.8–1.2 kg/week.";
+  /* month */
+  const monthDrop=clamp(firstWeight()-w,0,999);
+  const dIn=Math.max(1,daysBetween(S.startDate,todayISO()));
+  const expected=Math.min(4, dIn/30*4);
+  const mPct=expected>0?clamp(Math.round(Math.min(monthDrop,4)/4*100),0,100):0;
+  $("monthFill").style.width=mPct+"%";
+  $("monthTag").textContent="−"+fmt1(Math.min(monthDrop,99))+" kg";
+  $("monthStat").textContent= monthDrop>=expected ? "Ahead of schedule" : "Pace: "+fmt1(expected)+" kg expected by now";
+  /* milestones */
+  let nextMarked=false;
+  $("mileList").innerHTML=MILES.map(m=>{
+    const done=w<=m[0];
+    let cls="mile"+(done?" done":"");
+    if(!done&&!nextMarked){ cls+=" next"; nextMarked=true; }
+    return '<div class="'+cls+'"><div class="box">'+m[0]+'</div><div><div class="t">'+m[1]+'</div><div class="s">'+m[2]+'</div></div></div>';
+  }).join("");
+}
+
+/* ---------- save log ---------- */
+function num(id){ const v=parseFloat($(id).value); return isFinite(v)&&v>0?v:0; }
+$("saveLog").addEventListener("click",function(){
+  const d=todayISO();
+  const prev=LOGS[d]||{};
+  const entry={
+    weight:num("inWeight"), waist:num("inWaist"), steps:Math.round(num("inSteps")),
+    act:Math.round(num("inAct")), kcal:Math.round(num("inKcal")), prot:Math.round(num("inProt")),
+    water:prev.water||0
+  };
+  /* sanity guards */
+  if(entry.weight&&(entry.weight<70||entry.weight>200)){ flash("logMsg","Weight looks off — check the number.","err"); return; }
+  LOGS[d]=entry; store.set(K_LOG,LOGS);
+  renderAll();
+  flash("logMsg","Saved. New target: "+dailyTarget().toLocaleString()+" kcal.","ok");
+});
+function flash(id,txt,cls){ const el=$(id); el.textContent=txt; el.className="msg "+cls;
+  setTimeout(()=>{ el.textContent=""; },4000); }
+
+/* water buttons */
+$("waterAdd").addEventListener("click",()=>{ bumpWater(0.5); });
+$("waterUndo").addEventListener("click",()=>{ bumpWater(-0.5); });
+function bumpWater(dv){
+  const d=todayISO(); const l=LOGS[d]||{weight:0,waist:0,steps:0,act:0,kcal:0,prot:0,water:0};
+  l.water=clamp(Math.round(((l.water||0)+dv)*2)/2,0,12);
+  LOGS[d]=l; store.set(K_LOG,LOGS);
+  /* update water bar only — never touch the form, so typed values survive */
+  $("waterFill").style.width=clamp(l.water/5*100,0,100)+"%";
+  $("waterTag").textContent=fmt1(l.water)+" L";
+}
+
+/* ---------- settings ---------- */
+function loadSettingsForm(){
+  $("sH").value=S.heightCm; $("sAge").value=S.age; $("sSW").value=S.startWeight;
+  $("sGW").value=S.goalWeight; $("sDate").value=S.startDate; $("sDef").value=String(S.deficit);
+}
+$("saveSet").addEventListener("click",function(){
+  const h=parseFloat($("sH").value), a=parseFloat($("sAge").value),
+        sw=parseFloat($("sSW").value), gw=parseFloat($("sGW").value),
+        dt=$("sDate").value, df=parseInt($("sDef").value,10);
+  if(!(h>=140&&h<=220&&a>=16&&a<=90&&sw>70&&gw>=70&&gw<sw&&dt)){
+    flash("setMsg","Check the numbers — goal must be below start weight.","err"); return;
+  }
+  S={heightCm:h,age:a,startWeight:sw,goalWeight:gw,startDate:dt,deficit:df};
+  store.set(K_SET,S); renderAll();
+  flash("setMsg","Stats saved. Targets recalculated.","ok");
+});
+
+/* ---------- notifications (honest, in-app only) ---------- */
+const SLOTS=[
+  ["06:00","Breakfast — 2 eggs, bread, 1 orange"],
+  ["09:30","Site meal — rice + 200 g chicken/fish"],
+  ["13:00","Lunch — chickpeas/beans + eggplant"],
+  ["16:30","Water check — 4 L in by now?"],
+  ["19:00","Dinner — fish/meat + potato + salad"],
+  ["21:30","Log the day — 60 seconds in Chantier·Cut"]
+];
+$("notifBtn").addEventListener("click",function(){
+  if(!("Notification" in window)){ flash("notifMsg","This browser doesn't support notifications.","err"); return; }
+  Notification.requestPermission().then(p=>{
+    if(p==="granted"){ store.set("cc_notif",true); flash("notifMsg","On — reminders fire while the app is open.","ok"); }
+    else flash("notifMsg","Permission not granted ("+p+").","err");
+  });
+});
+function checkSlots(){
+  if(!store.get("cc_notif")||!("Notification" in window)||Notification.permission!=="granted") return;
+  const now=new Date(); const hm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+  const key="cc_fired_"+todayISO(); const fired=store.get(key)||[];
+  SLOTS.forEach(s=>{
+    if(s[0]===hm&&fired.indexOf(s[0])===-1){
+      try{ new Notification("CHANTIER·CUT "+s[0], {body:s[1]}); }catch(e){}
+      fired.push(s[0]); store.set(key,fired);
+    }
+  });
+}
+setInterval(checkSlots,25000);
+
+/* ---------- calendar export ---------- */
+function gcalUrl(title,detail,hh,mm,durMin,rrule){
+  const d=new Date(); d.setDate(d.getDate()+1); d.setHours(hh,mm,0,0);        // start tomorrow
+  const e=new Date(d.getTime()+durMin*60000);
+  const f=t=>t.getFullYear()+String(t.getMonth()+1).padStart(2,"0")+String(t.getDate()).padStart(2,"0")+"T"+String(t.getHours()).padStart(2,"0")+String(t.getMinutes()).padStart(2,"0")+"00";
+  return "https://calendar.google.com/calendar/render?action=TEMPLATE"
+    +"&text="+encodeURIComponent(title)
+    +"&details="+encodeURIComponent(detail)
+    +"&dates="+f(d)+"/"+f(e)
+    +"&recur="+encodeURIComponent("RRULE:"+rrule);
+}
+const CAL_EVENTS=[
+  ["🍳 06:00 Breakfast","2 eggs + bread + 1 orange (~350 kcal)",6,0,20,"FREQ=DAILY"],
+  ["🍚 09:30 Site meal","Rice + 200g chicken/fish + veg (~550 kcal)",9,30,25,"FREQ=DAILY"],
+  ["🥣 13:00 Lunch","Chickpeas/beans + eggplant + bread (~450 kcal)",13,0,25,"FREQ=DAILY"],
+  ["🍽 19:00 Dinner","250g fish/meat + potato + cabbage salad (~600 kcal)",19,0,30,"FREQ=DAILY"],
+  ["📋 21:30 Log the day","Steps, active kcal, food, water → Chantier·Cut",21,30,10,"FREQ=DAILY"],
+  ["⚖ Sunday weigh-in","Morning, empty stomach, same scale. Waist tape at navel.",8,0,10,"FREQ=WEEKLY;BYDAY=SU"]
+];
+(function buildCalBtns(){
+  $("calBtns").innerHTML=CAL_EVENTS.map((ev,i)=>
+    '<a class="calbtn" target="_blank" rel="noopener" href="'+gcalUrl(ev[0],ev[1],ev[2],ev[3],ev[4],ev[5])+'">Add to Google Calendar: '+ev[0]+"</a>").join("");
+})();
+$("icsBtn").addEventListener("click",function(){
+  const d=new Date(); d.setDate(d.getDate()+1);
+  const ymd=t=>t.getFullYear()+String(t.getMonth()+1).padStart(2,"0")+String(t.getDate()).padStart(2,"0");
+  let ics="BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//ChantierCut//EN\r\n";
+  CAL_EVENTS.forEach((ev,i)=>{
+    const st=ymd(d)+"T"+String(ev[2]).padStart(2,"0")+String(ev[3]).padStart(2,"0")+"00";
+    const en=new Date(d); en.setHours(ev[2],ev[3]+ev[4],0,0);
+    const et=ymd(en)+"T"+String(en.getHours()).padStart(2,"0")+String(en.getMinutes()).padStart(2,"0")+"00";
+    ics+="BEGIN:VEVENT\r\nUID:cc-"+i+"-"+Date.now()+"@chantiercut\r\nDTSTART:"+st+"\r\nDTEND:"+et
+       +"\r\nRRULE:"+ev[5]+"\r\nSUMMARY:"+ev[0].replace(/[,;]/g," ")+"\r\nDESCRIPTION:"+ev[1].replace(/[,;]/g," ")
+       +"\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Reminder\r\nTRIGGER:-PT0M\r\nEND:VALARM\r\nEND:VEVENT\r\n";
+  });
+  ics+="END:VCALENDAR\r\n";
+  const blob=new Blob([ics],{type:"text/calendar"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download="chantier-cut-schedule.ics"; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },800);
+});
+
+/* ---------- export / import ---------- */
+$("expBtn").addEventListener("click",function(){
+  const blob=new Blob([JSON.stringify({settings:S,logs:LOGS,exported:new Date().toISOString()},null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download="chantier-cut-backup-"+todayISO()+".json"; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },800);
+  flash("dataMsg","Backup downloaded.","ok");
+});
+$("impBtn").addEventListener("click",()=>$("impFile").click());
+$("impFile").addEventListener("change",function(){
+  const f=this.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ try{
+      const data=JSON.parse(r.result);
+      if(!data.settings||!data.logs) throw new Error("bad file");
+      S=Object.assign({},DEFAULTS,data.settings); LOGS=data.logs;
+      store.set(K_SET,S); store.set(K_LOG,LOGS);
+      loadSettingsForm(); renderAll();
+      flash("dataMsg","Backup restored — everything's back.","ok");
+    }catch(e){ flash("dataMsg","That file isn't a Chantier·Cut backup.","err"); } };
+  r.readAsText(f); this.value="";
+});
+
+/* ---------- tabs ---------- */
+document.querySelectorAll("nav button").forEach(b=>{
+  b.addEventListener("click",function(){
+    document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+    document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+    this.classList.add("active");
+    document.getElementById("tab-"+this.dataset.tab).classList.add("active");
+    renderAll();
+    window.scrollTo({top:0});
+  });
+});
+
+/* ---------- boot ---------- */
+function renderAll(){ renderDash(); renderProgress(); renderGoals(); }
+$("headDate").textContent=new Date().toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"});
+if(!store.get(K_SET)) store.set(K_SET,S);
+loadSettingsForm();
+renderAll();
+if(!store.ok){
+  const el=document.createElement("div");
+  el.className="warnbox"; el.style.margin="0 14px 10px"; el.style.maxWidth="640px";
+  el.textContent="Storage is blocked in this preview — data won't survive a reload here. Download the file and open it on your phone/PC: saving works there.";
+  document.querySelector("main").prepend(el);
+}
+</script>
+</body>
+</html>
